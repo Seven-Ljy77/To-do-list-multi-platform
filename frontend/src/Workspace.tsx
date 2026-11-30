@@ -78,6 +78,23 @@ export function Workspace({ user, onLogout, onPasswordChanged }: WorkspaceProps)
     };
   }, []);
 
+  useEffect(() => {
+    if (!expandedId) return;
+    if (!window.matchMedia("(min-width: 761px)").matches) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (!target.closest(".main")) return;
+      if (target.closest(".task-row")) return;
+      setExpandedId(null);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () =>
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+  }, [expandedId]);
+
   function closeModals() {
     setTagEditor(null);
     setConfirm(null);
