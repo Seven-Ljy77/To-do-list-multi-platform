@@ -141,7 +141,7 @@ python .\scripts\build_windows.py
 python .\scripts\build_windows.py --api-base-url "https://todo.example.com"
 ```
 
-产物：`frontend/src-tauri/target/release/bundle/nsis/Todo_0.1.0_x64-setup.exe`。当前版本已构建过一次，约 2 MB。
+产物：`frontend/src-tauri/target/release/bundle/nsis/Todo_1.0.0_x64-setup.exe`，约 2 MB。
 
 ## 构建 Android APK
 

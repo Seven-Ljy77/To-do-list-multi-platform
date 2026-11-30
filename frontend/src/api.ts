@@ -150,6 +150,12 @@ export const api = {
   deleteTag: (id: string) =>
     request<void>(`/api/tags/${id}`, { method: "DELETE" }),
 
+  reorderTags: (ids: string[]) =>
+    request<void>("/api/tags/order", {
+      method: "PUT",
+      body: { ids },
+    }),
+
   listTasks: () => request<Task[]>("/api/tasks"),
 
   createTask: (input: {

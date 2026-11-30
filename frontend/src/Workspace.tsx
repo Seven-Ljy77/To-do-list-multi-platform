@@ -277,10 +277,32 @@ export function Workspace({ user, onLogout, onPasswordChanged }: WorkspaceProps)
     const { active, over } = event;
     if (!over) return;
 
-    const task = tasks.find((item) => item.id === String(active.id));
-    if (!task || task.is_completed) return;
-
+    const activeId = String(active.id);
     const overId = String(over.id);
+
+    if (activeId.startsWith("tag:")) {
+      if (!overId.startsWith("tag:") || overId === "tag:untagged") return;
+
+      const activeTagId = activeId.slice(4);
+      const overTagId = overId.slice(4);
+      if (activeTagId === overTagId) return;
+
+      const oldIndex = tags.findIndex((tag) => tag.id === activeTagId);
+      const targetIndex = tags.findIndex((tag) => tag.id === overTagId);
+      if (oldIndex < 0 || targetIndex < 0) return;
+
+      const orderedIds = arrayMove(tags, oldIndex, targetIndex).map(
+        (tag) => tag.id,
+      );
+      await perform(
+        () => api.reorderTags(orderedIds),
+        "标签顺序已更新",
+      );
+      return;
+    }
+
+    const task = tasks.find((item) => item.id === activeId);
+    if (!task || task.is_completed) return;
 
     if (overId.startsWith("tag:")) {
       const targetTagId = overId === "tag:untagged" ? null : overId.slice(4);

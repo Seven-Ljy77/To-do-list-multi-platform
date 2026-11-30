@@ -207,6 +207,34 @@ button:disabled {
   color: var(--accent);
 }
 
+.tag-row {
+  cursor: grab;
+  touch-action: none;
+}
+
+.tag-row:active {
+  cursor: grabbing;
+}
+
+.tag-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  flex: 0 0 auto;
+  color: var(--faint);
+  opacity: 0.35;
+}
+
+.tag-row:hover .tag-grip,
+.tag-row:focus-within .tag-grip {
+  opacity: 1;
+}
+
+.tag-row.tag-dragging {
+  opacity: 0.6;
+}
+
 .tag-row .nav-main {
   padding-right: 64px;
 }

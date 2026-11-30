@@ -1,8 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import type { Tag, Task, User, View } from "../types";
 import {
   ChevronIcon,
+  GripIcon,
   InboxIcon,
   LayersIcon,
   LockIcon,
@@ -26,6 +33,56 @@ interface SidebarProps {
   onDeleteTag: (tag: Tag) => void;
   onLogout: () => void;
   onOpenSettings: () => void;
+}
+
+function SortableTagRow({
+  tag,
+  active,
+  children,
+}: {
+  tag: Tag;
+  active: boolean;
+  children: ReactNode;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+    isOver,
+  } = useSortable({
+    id: `tag:${tag.id}`,
+    data: { type: "tag", tagId: tag.id },
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+      className={[
+        "nav-row",
+        "tag-row",
+        active ? "active" : "",
+        isOver ? "drop-over" : "",
+        isDragging ? "tag-dragging" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      title={`拖动排序 ${tag.name}`}
+      {...attributes}
+      {...listeners}
+    >
+      <span className="tag-grip" aria-hidden="true">
+        <GripIcon size={13} />
+      </span>
+      {children}
+    </div>
+  );
 }
 
 function DropRow({
@@ -157,54 +214,56 @@ export function Sidebar({
         </div>
 
         <div className="tag-list">
-          {tags.map((tag) => {
-            const active = view.kind === "tag" && view.tagId === tag.id;
-            return (
-              <DropRow
-                key={tag.id}
-                id={`tag:${tag.id}`}
-                tagId={tag.id}
-                className={`nav-row tag-row ${active ? "active" : ""}`}
-              >
-                <button
-                  type="button"
-                  className="nav-main"
-                  onClick={() => onSelectView({ kind: "tag", tagId: tag.id })}
-                >
-                  <span className="tag-dot" style={{ backgroundColor: tag.color }} />
-                  <span className="nav-label">{tag.name}</span>
-                  <span className="nav-count">{tag.open_count}</span>
-                </button>
-                <div className="row-actions">
+          <SortableContext
+            items={tags.map((tag) => `tag:${tag.id}`)}
+            strategy={verticalListSortingStrategy}
+          >
+            {tags.map((tag) => {
+              const active = view.kind === "tag" && view.tagId === tag.id;
+              return (
+                <SortableTagRow key={tag.id} tag={tag} active={active}>
                   <button
                     type="button"
-                    className="icon-btn icon-btn-small"
-                    title="编辑标签"
-                    aria-label={`编辑标签 ${tag.name}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onEditTag(tag);
-                    }}
+                    className="nav-main"
+                    onClick={() => onSelectView({ kind: "tag", tagId: tag.id })}
                   >
-                    <PencilIcon size={13} />
+                    <span className="tag-dot" style={{ backgroundColor: tag.color }} />
+                    <span className="nav-label">{tag.name}</span>
+                    <span className="nav-count">{tag.open_count}</span>
                   </button>
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn-small"
-                    title="删除标签"
-                    aria-label={`删除标签 ${tag.name}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onDeleteTag(tag);
-                    }}
-                  >
-                    <TrashIcon size={13} />
-                  </button>
-                </div>
-              </DropRow>
-            );
-          })}
-          {tags.length === 0 && <p className="sidebar-empty">还没有标签</p>}
+                  <div className="row-actions">
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-small"
+                      title="编辑标签"
+                      aria-label={`编辑标签 ${tag.name}`}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onEditTag(tag);
+                      }}
+                    >
+                      <PencilIcon size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-small"
+                      title="删除标签"
+                      aria-label={`删除标签 ${tag.name}`}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDeleteTag(tag);
+                      }}
+                    >
+                      <TrashIcon size={13} />
+                    </button>
+                  </div>
+                </SortableTagRow>
+              );
+            })}
+            {tags.length === 0 && <p className="sidebar-empty">还没有标签</p>}
+          </SortableContext>
         </div>
 
         <button
