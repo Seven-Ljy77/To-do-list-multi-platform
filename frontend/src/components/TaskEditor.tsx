@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { errorMessage } from "../errors";
 import type { Tag, Task } from "../types";
 
@@ -24,11 +30,25 @@ export function TaskEditor({ task, tags, onSave, onCancel }: TaskEditorProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
+  const detailRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     titleRef.current?.focus();
     titleRef.current?.select();
   }, []);
+
+  useLayoutEffect(() => {
+    const textarea = detailRef.current;
+    if (!textarea) return;
+
+    const resize = () => {
+      textarea.style.height = "0px";
+      textarea.style.height = `${textarea.scrollHeight + 2}px`;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [detail]);
 
   async function submit() {
     if (!title.trim() || busy) return;
@@ -76,6 +96,7 @@ export function TaskEditor({ task, tags, onSave, onCancel }: TaskEditorProps) {
       <label className="field">
         <span>详细内容</span>
         <textarea
+          ref={detailRef}
           value={detail}
           rows={3}
           maxLength={20000}

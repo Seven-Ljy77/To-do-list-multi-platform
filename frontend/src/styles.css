@@ -862,6 +862,9 @@ button:disabled {
 .field textarea {
   resize: vertical;
   line-height: 1.6;
+  min-height: 84px;
+  max-height: 65vh;
+  overflow-y: auto;
 }
 
 .date-input-wrap {
