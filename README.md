@@ -5,8 +5,8 @@
 ## 当前状态
 
 - 后端：会话 Token 鉴权、标签、任务、拖动排序、已完成沉底、改密/撤销会话、pytest
-- 桌面端：登录态本地持久化、标签筛选、任务增删改查、整行拖拽排序、拖到标签归类、单双击展开/编辑、退出登录确认、窗口大小和位置记忆、请求超时提示、改密
-- Android：已在荣耀 BKQ-AN00（Android 16 / MagicOS 10）上安装并测试 debug APK；触屏适配、标签面板、登录态持久化已完成
+- 桌面端：登录态本地持久化、标签筛选、任务增删改查、任务整行拖拽排序、标签整行拖动排序、拖到标签归类、单双击展开/编辑、退出登录确认、窗口大小和位置记忆、请求超时提示、改密
+- Android：已在荣耀 BKQ-AN00（Android 16 / MagicOS 10）上安装并测试 release APK；触屏适配、标签面板、登录态持久化、自定义应用图标已完成
 
 ## 目录
 
@@ -158,6 +158,8 @@ cd frontend
 npx tauri android init
 ```
 
+`tauri android init` 可能会用 Tauri 默认图标覆盖生成工程里的图标。已经配置过自定义图标时不要重复执行；如果确实重新初始化了，需要把 `src-tauri/icons/android/mipmap-*` 和 `mipmap-anydpi-v26` 同步回 `gen/android/app/src/main/res/`。
+
 然后从项目根目录运行：
 
 ```powershell
@@ -212,7 +214,11 @@ python .\scripts\setup_android_signing.py
 python .\scripts\build_android.py --release --api-base-url "https://todo.example.com"
 ```
 
-APK 在 `src-tauri/gen/android/app/build/outputs/apk/`。
+release APK 在：
+
+```text
+frontend/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+```
 
 ## 后端地址是构建期常量
 
@@ -248,7 +254,7 @@ APK 在 `src-tauri/gen/android/app/build/outputs/apk/`。
 - 排序全局一份，只对未完成生效；新建追加到末尾；无自动排序
 - 请求超过 15 秒会中断并提示“请求超时，请检查网络连接”；断网提示“获取数据失败，请检查网络连接”；两者都不清登录态、不做离线缓存
 - 已完成任务沉底、不可拖动，取消完成回到原位
-- 不引入 Docker；部署时由使用方自行写 compose 和数据库环境变量
+- 仓库提供 `deploy/compose.yaml` 和 `.env.db.example`；生产环境使用独立 PostgreSQL、Docker 和 Caddy，证书与域名由部署方管理
 
 ## License
 
